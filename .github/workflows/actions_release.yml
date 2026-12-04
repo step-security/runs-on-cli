@@ -1,0 +1,76 @@
+name: Release GitHub Actions
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag for the release (e.g. v3.7.0)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build_assets:
+    name: Cross-compile roc binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@v2
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Cross-compile roc
+        env:
+          VERSION: ${{ github.event.inputs.tag }}
+        run: |
+          mkdir -p upload-assets
+          LDFLAGS="-s -w -X github.com/step-security/runs-on-cli/internal/version.Version=${VERSION}"
+          PLATFORMS=(
+            "linux amd64"
+            "linux arm64"
+            "darwin amd64"
+            "darwin arm64"
+            "windows amd64"
+            "windows arm64"
+          )
+          for PLATFORM in "${PLATFORMS[@]}"; do
+            OS=$(echo "$PLATFORM" | cut -d' ' -f1)
+            ARCH=$(echo "$PLATFORM" | cut -d' ' -f2)
+            if [ "$OS" = "windows" ]; then
+              OUT="upload-assets/roc_${VERSION}_${OS}_${ARCH}.exe"
+            else
+              OUT="upload-assets/roc_${VERSION}_${OS}_${ARCH}"
+            fi
+            GOOS=$OS GOARCH=$ARCH go build -ldflags="$LDFLAGS" -o "$OUT" .
+          done
+          cd upload-assets
+          sha256sum roc_* > checksums.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: additional-release-assets
+          path: upload-assets/
+
+  release:
+    needs: build_assets
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+
+    uses: step-security/reusable-workflows/.github/workflows/actions_release.yaml@v1
+    with:
+      tag: "${{ github.event.inputs.tag }}"
+      additional_assets: true

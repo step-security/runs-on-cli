@@ -1,0 +1,14 @@
+runners:
+  test-runner:
+    ram: 8
+    family: t3.*
+    image: ubuntu24-full-x64
+
+pools:
+  test-pool:
+    runner: test-runner
+    schedule:
+      - name: default
+        hot: 1
+        stopped: 2
+

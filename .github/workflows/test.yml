@@ -1,0 +1,23 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup RunsOn CLI
+        uses: ./
+        with:
+          version: latest
+
+      - name: Lint test/runs-on.yml
+        run: roc lint test/runs-on.yml
