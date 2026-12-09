@@ -38,7 +38,7 @@ jobs:
 
 | Input     | Description                                              | Required | Default  |
 |-----------|----------------------------------------------------------|----------|----------|
-| `version` | Version of RunsOn CLI to install (e.g., `v3.7.0`)       | No       | `latest` |
+| `version` | Version of RunsOn CLI to install (e.g., `v3.7.1`)       | No       | `latest` |
 
 ## License
 
