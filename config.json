@@ -5,8 +5,8 @@
   "action_type": "composite",
   "upstream": {
     "repository": "runs-on/cli",
-    "synced_tag": "v3.7.1",
-    "synced_commit": "f4c9c8cfef10b68bf16f0d8b6dc4621811925fc8",
+    "synced_tag": "v3.8.1",
+    "synced_commit": "c85f0025e247c764bbd4237c1bbdec956a74cf24",
     "archived": false
   }
 }
